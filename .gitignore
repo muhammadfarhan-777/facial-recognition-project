@@ -1,0 +1,52 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments and local environment files
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+
+# Dataset, gallery, and generated outputs
+dataset/*
+!dataset/.gitkeep
+gallery/*
+!gallery/.gitkeep
+results/*
+!results/.gitkeep
+!results/plots/
+!results/metrics/
+results/plots/*
+!results/plots/.gitkeep
+results/metrics/*
+!results/metrics/.gitkeep
+
+# Model weights and other large model artifacts
+models/weights/*
+!models/weights/.gitkeep
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Logs and generated files
+logs/*
+!logs/.gitkeep
+*.log
+*.tmp
+*.bak
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
