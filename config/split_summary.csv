@@ -1,0 +1,5 @@
+split,identities,images
+Training,4023,9264
+Validation,864,2044
+Testing,862,1925
+Total,5749,13233
