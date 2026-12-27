@@ -21,7 +21,7 @@ def create_image_transform(training=False):
     if training:
         pipeline.extend([
             transforms.RandomHorizontalFlip(p=0.5),
-            transforms.RandomRotation(degrees=7),
+            transforms.RandomRotation(degrees=10),
             transforms.ColorJitter(brightness=0.15, contrast=0.15),
         ])
     pipeline.extend([
