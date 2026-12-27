@@ -1,0 +1,11 @@
+fastapi
+httpx
+matplotlib
+numpy
+Pillow
+python-multipart
+scikit-learn
+torch
+torchvision
+uvicorn
+opencv-python>=4.8.0

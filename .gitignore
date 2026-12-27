@@ -50,3 +50,6 @@ logs/*
 Thumbs.db
 Desktop.ini
 .vscode/
+
+!models/weights/best_model_semi_hard_margin_0.3_30_epochs.pth
+!vision/models/face_detection_yunet_2023mar.onnx

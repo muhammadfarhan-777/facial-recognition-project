@@ -16,15 +16,27 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TRAIN_MANIFEST = PROJECT_ROOT / "config" / "train_manifest.csv"
 
 
-# Image transformations
-image_transform = transforms.Compose([
-    transforms.Resize((160, 160)),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        mean=[0.5, 0.5, 0.5],
-        std=[0.5, 0.5, 0.5]
-    )
-])
+def create_image_transform(training=False):
+    pipeline = []
+    if training:
+        pipeline.extend([
+            transforms.RandomHorizontalFlip(p=0.5),
+            transforms.RandomRotation(degrees=7),
+            transforms.ColorJitter(brightness=0.15, contrast=0.15),
+        ])
+    pipeline.extend([
+        transforms.Resize((160, 160)),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.5, 0.5, 0.5],
+            std=[0.5, 0.5, 0.5]
+        ),
+    ])
+    return transforms.Compose(pipeline)
+
+
+image_transform = create_image_transform()
+training_image_transform = create_image_transform(training=True)
 
 
 class TripletDataset(Dataset):
@@ -114,13 +126,12 @@ class TripletDataset(Dataset):
             self.identity_images[negative_identity]
         )
 
-        # Load images
+        # Load images and automatically apply transformations
         anchor = self.load_image(anchor_path)
         positive = self.load_image(positive_path)
         negative = self.load_image(negative_path)
 
         return anchor, positive, negative
-
 
 # Test the Dataset
 if __name__ == "__main__":
