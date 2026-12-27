@@ -1,11 +1,8 @@
 fastapi
-httpx
-matplotlib
-numpy
-Pillow
+uvicorn[standard]
 python-multipart
+opencv-python>=4.8
+numpy
+pillow
 scikit-learn
-torch
-torchvision
-uvicorn
-opencv-python>=4.8.0
+matplotlib

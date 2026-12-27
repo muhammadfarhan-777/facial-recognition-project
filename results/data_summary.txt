@@ -1,0 +1,8 @@
+People: 5749
+Images: 13233
+Images per person: min 1, median 1, max 530
+People with one image: 4069 (71%)
+Image sizes: [(250, 250)]
+train: 4023 people, 9264 images
+validation: 864 people, 2044 images
+test: 862 people, 1925 images

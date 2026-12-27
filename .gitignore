@@ -1,55 +1,13 @@
-# Python bytecode and caches
 __pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Virtual environments and local environment files
 .venv/
 venv/
-env/
-ENV/
-.env
-.env.*
-!.env.example
-
-# Dataset, gallery, and generated outputs
-dataset/*
-!dataset/.gitkeep
-gallery/*
-!gallery/.gitkeep
-results/*
-!results/.gitkeep
-!results/plots/
-!results/metrics/
-results/plots/*
-!results/plots/.gitkeep
-results/metrics/*
-!results/metrics/.gitkeep
-
-# Model weights and other large model artifacts
-models/weights/*
-!models/weights/.gitkeep
-*.pt
+dataset/
+cache/
+gallery/
+/models/
+results/plots/
+results/metrics/
+logs/
 *.pth
-*.ckpt
-*.onnx
-*.safetensors
-
-# Logs and generated files
-logs/*
-!logs/.gitkeep
-*.log
-*.tmp
-*.bak
-
-# OS and editor files
-.DS_Store
-Thumbs.db
-Desktop.ini
-.vscode/
-
-!models/weights/best_model_semi_hard_margin_0.3_30_epochs.pth
-!vision/models/face_detection_yunet_2023mar.onnx
+artifacts/model_*.pt
+*.zip

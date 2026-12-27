@@ -1,0 +1,7 @@
+/* Small additions so the original theme works with the new page. */
+.stage video { transform: none; }  /* boxes must line up with the picture */
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 2; }
+.passthrough { pointer-events: none; }
+.list-group { --bs-list-group-bg: transparent; }
+.nav-pills .nav-link { color: var(--mute); }
+.nav-pills .nav-link.active { background: var(--cyan); color: #04101c; }

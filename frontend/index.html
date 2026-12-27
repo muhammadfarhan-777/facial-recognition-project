@@ -1,313 +1,79 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta
-      name="description"
-      content="FaceLock image embedding, enrollment, and gallery recognition console."
-    >
-    <meta name="theme-color" content="#070a1f">
-    <title>FaceLock | Recognition Console</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    >
-    <link rel="stylesheet" href="css/style.css">
-    <script src="js/app.js" defer></script>
-  </head>
-  <body>
-    <div class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="#" aria-label="FaceLock home">
-          <span class="brand-mark" aria-hidden="true">FL</span>
-          <span>
-            <span class="brand-name">FaceLock</span>
-            <span class="brand-caption">Identity console · image-based</span>
-          </span>
-        </a>
-        <div class="topbar-tools">
-          <div
-            id="health-indicator"
-            class="health-badge"
-            data-state="checking"
-            role="status"
-            aria-live="polite"
-          >
-            <span class="health-dot" aria-hidden="true"></span>
-            <span class="health-copy">
-              <strong id="health-text">Checking API</strong>
-              <small id="health-detail">Waiting for backend status</small>
-            </span>
-          </div>
-          <a
-            id="docs-link"
-            class="text-link"
-            href="http://127.0.0.1:8000/docs"
-            target="_blank"
-            rel="noreferrer"
-          >API docs ↗</a>
-        </div>
-      </header>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaceLock | Recognition Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config = { corePlugins: { preflight: false } };</script>
+<link href="/static/css/style.css" rel="stylesheet">
+<link href="/static/css/bridge.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">FL</span>
+      <span><span class="brand-name">FaceLock</span><span class="brand-caption">Identity console</span></span>
+    </a>
+    <span id="status" class="badge text-bg-secondary">Connecting…</span>
+  </header>
 
-      <div class="api-toolbar">
-        <label for="api">API base URL</label>
-        <input
-          id="api"
-          type="url"
-          value="http://127.0.0.1:8000"
-          autocomplete="url"
-          spellcheck="false"
-          aria-describedby="api-help"
-        >
-        <button id="health-refresh" class="button button-secondary" type="button">
-          Check connection
-        </button>
-        <small id="api-help" class="sr-only">Enter the address of the FastAPI backend.</small>
+  <div id="message" class="alert d-none" role="alert"></div>
+
+  <main class="dashboard-grid">
+    <section class="panel">
+      <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><button class="nav-link active" data-tab="image">Image</button></li>
+        <li class="nav-item"><button class="nav-link" data-tab="video">Video</button></li>
+        <li class="nav-item"><button class="nav-link" data-tab="webcam">Webcam</button></li>
+        <li class="nav-item"><button class="nav-link" data-tab="people">Enrol &amp; Gallery</button></li>
+      </ul>
+
+      <div data-panel="image">
+        <input id="imageFile" type="file" accept="image/*" class="form-control mb-3">
+        <div class="stage"><img id="image" alt=""><canvas id="imageCanvas"></canvas></div>
       </div>
-
-      <main class="dashboard-grid">
-        <div class="primary-column">
-          <section class="panel recognition-panel" aria-labelledby="recognition-heading">
-            <div class="panel-heading">
-              <div>
-                <p class="eyebrow">01 / MATCH A PHOTO</p>
-                <h2 id="recognition-heading">Recognition station</h2>
-                <p>Use a still photo or capture a frame from your camera.</p>
-              </div>
-              <span class="section-tag">VISUAL SCAN EFFECT</span>
-            </div>
-
-            <div id="stage" class="stage">
-              <video id="video" autoplay muted playsinline hidden></video>
-              <img id="photo" alt="Selected photograph preview" hidden>
-              <canvas id="face-overlay" class="face-overlay" aria-hidden="true"></canvas>
-              <div id="empty" class="stage-empty">
-                <span class="empty-orbit" aria-hidden="true"></span>
-                <strong>Ready for an image</strong>
-                <p>Start the camera or choose a photograph to begin.</p>
-              </div>
-              <span id="stage-mode" class="stage-mode">INPUT READY</span>
-              <span class="visual-scan-line" aria-hidden="true"></span>
-            </div>
-            <p id="stage-hint" class="privacy-note">
-              Start the camera or choose a photograph. Face detection runs on the backend; image preprocessing matches the loaded checkpoint.
-            </p>
-
-            <div class="media-toolbar">
-              <button id="cam" class="button button-primary" type="button">
-                <span id="cam-label">Start camera</span>
-              </button>
-              <button id="capture" class="button button-secondary" type="button" disabled>
-                Capture frame
-              </button>
-              <button id="live-start" class="button button-primary" type="button">
-                Start live recognition
-              </button>
-              <button id="live-stop" class="button button-danger" type="button" hidden>
-                Stop live recognition
-              </button>
-              <label class="button button-secondary upload-button" for="upload">
-                Choose photo
-                <input id="upload" class="sr-only" type="file" accept="image/*">
-              </label>
-            </div>
-            <p id="live-status" class="live-status" role="status" aria-live="polite">
-              Live recognition is stopped. Start the camera to begin.
-            </p>
-            <div class="action-row">
-              <button id="scan" class="button button-primary" type="button" disabled>
-                <span id="scan-spinner" class="spinner" aria-hidden="true" hidden></span>
-                <span id="scan-label">Recognize image</span>
-              </button>
-              <button id="embed" class="button button-secondary" type="button" disabled>
-                <span id="embed-spinner" class="spinner" aria-hidden="true" hidden></span>
-                <span id="embed-label">Generate embedding</span>
-              </button>
-              <span id="embedding-summary" class="small-note" aria-live="polite">
-                Embedding diagnostics appear here.
-              </span>
-            </div>
-
-            <section class="result-panel" aria-labelledby="result-heading">
-              <div class="result-topline">
-                <p class="eyebrow" id="result-heading">RECOGNITION RESULT</p>
-                <span id="decision" class="decision-badge" data-state="idle">WAITING</span>
-              </div>
-              <p id="name" class="result-name">Waiting for an image</p>
-              <div class="similarity-card">
-                <span>Cosine similarity</span>
-                <strong id="similarity">—</strong>
-                <small>Score only · not a probability</small>
-              </div>
-              <p id="result-note" class="result-note" aria-live="polite">
-                The server decides whether the closest gallery result meets its configured threshold.
-              </p>
-            </section>
-            <section class="live-results-panel" aria-labelledby="live-results-heading">
-              <div class="panel-heading">
-                <div>
-                  <p class="eyebrow">LIVE FRAME RESULTS</p>
-                  <h2 id="live-results-heading">Detected people</h2>
-                </div>
-                <span id="live-loading" class="live-loading" hidden>
-                  <span class="spinner" aria-hidden="true"></span>
-                  Processing frame
-                </span>
-              </div>
-              <p id="live-empty" class="empty-message">
-                Waiting for a live frame.
-              </p>
-              <ul id="live-results" class="live-results"></ul>
-            </section>
-          </section>
+      <div data-panel="video" class="d-none">
+        <input id="videoFile" type="file" accept="video/mp4,video/webm" class="form-control mb-3">
+        <div class="stage"><video id="video" controls muted playsinline></video><canvas id="videoCanvas" class="passthrough"></canvas></div>
+      </div>
+      <div data-panel="webcam" class="d-none">
+        <div class="flex gap-2 mb-3">
+          <button id="start" class="button button-primary">Start camera</button>
+          <button id="stop" class="button button-danger">Stop</button>
         </div>
-
-        <aside class="secondary-column">
-          <section class="panel enrollment-panel" aria-labelledby="enrollment-heading">
-            <div class="panel-heading">
-              <div>
-                <p class="eyebrow">02 / REGISTER IDENTITY</p>
-                <h2 id="enrollment-heading">Enroll a person</h2>
-                <p>Combine up to 20 photographs into one gallery entry.</p>
-              </div>
-              <span class="section-tag">MULTI-PHOTO</span>
-            </div>
-            <form id="enroll-form" class="enrollment-form">
-              <div class="field-group">
-                <label class="field-label" for="person">Person's name</label>
-                <input
-                  id="person"
-                  class="text-input"
-                  type="text"
-                  name="name"
-                  maxlength="100"
-                  autocomplete="name"
-                  placeholder="Enter a display name"
-                  required
-                >
-              </div>
-              <div class="field-group">
-                <label class="field-label" for="enroll-files">Photographs</label>
-                <label class="file-drop" for="enroll-files">
-                  <strong>Select multiple photographs</strong>
-                  <small>Choose 1–20 images · uploads are not stored</small>
-                  <input
-                    id="enroll-files"
-                    class="sr-only"
-                    type="file"
-                    name="files"
-                    accept="image/*"
-                    multiple
-                  >
-                </label>
-                <span id="file-count" class="file-count">0 / 20 photos</span>
-                <ul id="selected-files" class="selected-file-list" aria-live="polite"></ul>
-              </div>
-              <label class="consent-control" for="enroll-consent">
-                <input id="enroll-consent" type="checkbox" required>
-                <span>I confirm the person has given informed consent to store their face embedding.</span>
-              </label>
-              <button id="enroll" class="button button-primary enrollment-submit" type="submit" disabled>
-                <span id="enroll-spinner" class="spinner" aria-hidden="true" hidden></span>
-                <span id="enroll-label">Enroll person</span>
-              </button>
-            </form>
-            <p class="small-note">
-              Duplicate names are rejected by the API. Each photo is validated before anything is registered.
-            </p>
-          </section>
-
-          <section class="panel gallery-panel" aria-labelledby="gallery-heading">
-            <div class="panel-heading gallery-header">
-              <div>
-                <p class="eyebrow">03 / REGISTERED PEOPLE</p>
-                <h2 id="gallery-heading">Identity gallery</h2>
-              </div>
-              <span id="gallery-count" class="gallery-count" aria-label="Number of people">0</span>
-            </div>
-            <p id="gallery-message" class="gallery-message" role="status" aria-live="polite"></p>
-            <p id="gallery-empty" class="empty-message" hidden>
-              No people are registered yet. Enroll someone to populate the gallery.
-            </p>
-            <ul id="gallery-list" class="gallery-list"></ul>
-            <button id="gallery-refresh" class="button button-quiet" type="button">
-              Refresh gallery
-            </button>
-          </section>
-
-          <section class="panel activity-panel" aria-labelledby="activity-heading">
-            <div class="panel-heading">
-              <div>
-                <p class="eyebrow">SESSION ONLY</p>
-                <h2 id="activity-heading">Recent scans</h2>
-              </div>
-            </div>
-            <ul id="activity-list" class="activity-list">
-              <li class="empty-message">No recognition requests in this session.</li>
-            </ul>
-          </section>
-        </aside>
-      </main>
-
-      <footer class="page-footer">
-        Similarity is a model score, not a probability. FaceLock uses lightweight frontal and profile cascades;
-        detection can still fail on profiles, occlusions, or difficult lighting. Uploaded images are sent to the configured API.
-      </footer>
-    </div>
-
-    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-
-    <dialog id="unknown-enroll-dialog" class="enrollment-dialog">
-      <form id="unknown-enroll-form" class="enrollment-form">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">UNKNOWN IDENTITY</p>
-            <h2>Enroll this person?</h2>
-            <p>Enrollment is manual and requires informed consent.</p>
-          </div>
-          <button id="unknown-enroll-close" class="button button-quiet" type="button">
-            Close
-          </button>
+        <div class="stage"><video id="cam" muted playsinline></video><canvas id="camCanvas"></canvas></div>
+      </div>
+      <div data-panel="people" class="d-none">
+        <p class="eyebrow">REGISTER IDENTITY</p>
+        <input id="name" class="text-input w-full mb-2" placeholder="Person’s name" maxlength="50">
+        <input id="photos" type="file" accept="image/*" multiple class="form-control mb-2">
+        <div class="flex gap-2 mb-3">
+          <button id="enrol" class="button button-primary">Enrol from files</button>
+          <button id="capture" class="button button-secondary">Enrol with webcam</button>
         </div>
-        <div class="field-group">
-          <label class="field-label" for="unknown-person">Person's name</label>
-          <input
-            id="unknown-person"
-            class="text-input"
-            type="text"
-            maxlength="100"
-            autocomplete="name"
-            placeholder="Enter a display name"
-            required
-          >
-        </div>
-        <label class="consent-control" for="unknown-consent">
-          <input id="unknown-consent" type="checkbox" required>
-          <span>I confirm this person knowingly agrees to enrollment and gallery storage.</span>
-        </label>
-        <p class="field-help">
-          Keep only the selected person in frame. Capture 3–5 distinct, clear images;
-          each full camera frame uses the same server preprocessing as recognition.
-        </p>
-        <div class="action-row">
-          <button id="unknown-capture" class="button button-secondary" type="button">
-            Capture camera frame
-          </button>
-          <span id="unknown-photo-count" class="file-count">0 / 5 photos · need 3</span>
-        </div>
-        <ul id="unknown-photo-list" class="selected-file-list" aria-live="polite"></ul>
-        <div class="action-row">
-          <button id="unknown-enroll-submit" class="button button-primary" type="submit" disabled>
-            Enroll this person
-          </button>
-          <button id="unknown-clear-photos" class="button button-quiet" type="button">
-            Clear captured photos
-          </button>
-        </div>
-      </form>
-    </dialog>
-  </body>
+        <div class="stage mb-3"><video id="enrolCam" muted playsinline class="d-none"></video></div>
+        <p class="eyebrow">IDENTITY GALLERY</p>
+        <ul id="gallery" class="list-group"></ul>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <p class="eyebrow">SETTINGS</p>
+      <label class="small w-full mb-3">Run the model on every
+        <select id="every" class="form-select"><option value="2">2nd frame</option>
+          <option value="3" selected>3rd frame</option><option value="4">4th frame</option></select></label>
+      <label class="small w-full">Match distance ≤ <b id="thValue"></b> (lower is stricter)
+        <input id="threshold" type="range" class="form-range" min="0.3" max="1.6" step="0.01"></label>
+      <p class="eyebrow mt-4">PERFORMANCE</p>
+      <div id="info" class="small">No frames processed yet.</div>
+    </aside>
+  </main>
+</div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
 </html>

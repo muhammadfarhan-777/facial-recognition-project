@@ -1,0 +1,5 @@
+Verification accuracy: 0.9372
+AUC: 0.9844
+Verification threshold: 1.0316, identification threshold: 0.8202
+class centroid: 99 people, rank-1 0.815, known correctly accepted 0.741, strangers labelled Unknown 0.670
+nearest neighbour: 99 people, rank-1 0.768, known correctly accepted 0.688, strangers labelled Unknown 0.644
