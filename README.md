@@ -107,9 +107,8 @@ The model is loaded once, when the server starts. Each face is returned with its
 - **Identification:** nearest class centroid. It did better than nearest neighbour in our test and averages out a single bad photo.
 - **Unknown:** a face farther than the threshold from every centroid is labelled Unknown.
 
-<<<<<<< HEAD
 The current identity-disjoint training split has 428 identities with at least four detected images, but 1,175 with at least two. The default P=8, K=4 sampler uses 424 identities (53 batches) per epoch; P=16, K=2 uses 1,168 (73 batches) while keeping batch size 32. The latter is the recommended coverage experiment; it gives each identity one positive pair per batch instead of three. Incomplete P-groups are rotated deterministically by epoch in both training and validation. Training-only augmentation runs after face cropping and before resize/tensor conversion: horizontal flip (p=0.5), rotation (±10 degrees), and brightness/contrast jitter (±15%). Validation and testing retain the deterministic preprocessing transform. Semi-hard mining selects the farthest in-batch positive and nearest negative strictly inside the margin band. Compare the new run against an unchanged P=8, K=4 baseline rather than treating this as a guaranteed accuracy improvement.
-=======
+
 ## Results
 >>>>>>> 382d254 (fixed the issues, the project is now completed)
 
